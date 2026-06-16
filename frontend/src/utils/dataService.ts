@@ -38,7 +38,7 @@ import { aggregateTradesToOHLCV } from './dataTransforms';
 // ---------------------------------------------------------------------------
 
 export interface CacheEntry<T> {
-  data: T;
+  payload: T;
   timestamp: number;
   ttl: number;
   etag?: string;
@@ -345,13 +345,13 @@ export class DataService {
     if (!force) {
       const cached = this.cache.get(cacheKey);
       if (cached && !this.isExpired(cached)) {
-        return cached.data as T;
+        return cached.payload as T;
       }
 
       // If stale but revalidate enabled, return stale data and refresh
       if (cached && this.config.staleWhileRevalidate) {
         this.fetchAndCache(url, cacheKey, ttl).catch(() => {});
-        return cached.data as T;
+        return cached.payload as T;
       }
     }
 
@@ -374,7 +374,7 @@ export class DataService {
     try {
       const response = await this.fetchWithRetry(url);
       const entry: CacheEntry<T> = {
-        data: response,
+        payload: response,
         timestamp: Date.now(),
         ttl,
         staleWhileRevalidate: this.config.staleWhileRevalidate,
@@ -400,7 +400,7 @@ export class DataService {
           try {
             const entry = JSON.parse(stored) as CacheEntry<T>;
             this.cache.set(cacheKey, entry);
-            return entry.data;
+            return entry.payload;
           } catch {
             // Corrupted entry, remove it
             localStorage.removeItem(cacheKey);

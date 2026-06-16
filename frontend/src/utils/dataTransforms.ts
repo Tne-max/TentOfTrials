@@ -599,8 +599,8 @@ export function parseCSVToOHLCV(csvData: string): OHLCV[] {
   return result.sort((a, b) => a.time - b.time);
 }
 
-export function serializeOHLCVToJSON(data: OHLCV[]): string {
-  return JSON.stringify(data);
+export function serializeOHLCVToJSON(payload: OHLCV[]): string {
+  return JSON.stringify(payload);
 }
 
 export function deserializeOHLCVFromJSON(json: string): OHLCV[] {
